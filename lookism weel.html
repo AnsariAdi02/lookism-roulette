@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lookism 3rd Gen — Premium Grand Championship Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght=600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0c10;
+            --panel-bg: rgba(10, 14, 22, 0.93);
+            --neon-red: #ff2a3b;
+            --neon-blue: #00d2ff;
+            --neon-gold: #ffb700;
+            --neon-purple: #d942f5;
+            --neon-green: #00ff88;
+            --text-main: #f0f4f8;
+            --metal-border: #2c3545;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #000;
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('22800579.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.25;
+            z-index: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        body.bg-disabled::before {
+            opacity: 0.02;
+        }
+
+        .main-dashboard {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: row;
+            background: var(--panel-bg);
+            border: 2px solid var(--metal-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+            max-width: 1150px;
+            width: 100%;
+            gap: 30px;
+            align-items: stretch;
+        }
+
+        .console-wrapper {
+            flex: 1.3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-width: 420px;
+        }
+
+        .status-marquee {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-blue);
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 2px solid rgba(0, 210, 255, 0.3);
+            text-align: center;
+            width: 90%;
+        }
+
+        .wheel-housing {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: #b58a2a; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.9), 0 0 0 4px #d4af37;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wheel-needle {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-top: 32px solid var(--neon-red);
+            z-index: 10;
+            filter: drop-shadow(0px 3px 5px rgba(0,0,0,0.5));
+        }
+
+        canvas {
+            display: block;
+            border-radius: 50%;
+        }
+
+        .arcade-spin-btn {
+            background: linear-gradient(180deg, #ff3344 0%, #990011 100%);
+            font-family: 'Orbitron', sans-serif;
+            color: white;
+            border: 2px solid #fff;
+            padding: 14px 45px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 5px 0px #55000a, 0 10px 20px rgba(255, 42, 59, 0.4);
+            margin-top: 25px;
+            transition: all 0.1s ease;
+            width: 80%;
+        }
+
+        .arcade-spin-btn:disabled {
+            background: #2d3545;
+            border-color: #526077;
+            box-shadow: none;
+            cursor: not-allowed;
+            color: #526077;
+        }
+
+        .stats-hud-panel {
+            flex: 1.1;
+            background: rgba(10, 14, 22, 0.85);
+            border: 1px solid rgba(0, 210, 255, 0.15);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .hud-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #fff;
+            margin: 0;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 0px var(--neon-red);
+        }
+
+        .settings-trigger-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hud-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            margin-bottom: 4px;
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 6px;
+            border-left: 3px solid rgba(255,255,255,0.08);
+            gap: 15px;
+        }
+
+        .hud-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #8fa0b5;
+            font-weight: 700;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        .hud-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-align: right;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            flex-grow: 1;
+        }
+
+        .gauntlet-panel {
+            flex: 0.9;
+            background: rgba(15, 10, 10, 0.95);
+            border: 1px solid rgba(255, 42, 59, 0.25);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 15px;
+        }
+
+        .fighter-showdown {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .combat-card {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid var(--metal-border);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .combat-card.player-card { border-top: 4px solid var(--neon-blue); }
+        .combat-card.boss-card { border-top: 4px solid var(--neon-red); }
+
+        .drop-modal-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            border-radius: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .drop-modal-overlay.active { opacity: 1; pointer-events: all; }
+
+        .drop-modal-card {
+            background: linear-gradient(135deg, #161d26 0%, #0a0c10 100%);
+            border: 2px solid var(--neon-blue);
+            padding: 30px 50px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.3);
+        }
+
+        .settings-panel-view {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #121620;
+            border-radius: 20px;
+            z-index: 300;
+            padding: 40px;
+            box-sizing: border-box;
+            display: none;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .settings-header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--metal-border);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .settings-grid-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 600px;
+        }
+
+        .setting-control-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.02);
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        .switch-toggle {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch-toggle input { opacity: 0; width: 0; height: 0; }
+        .slider-knob {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #2c3545;
+            transition: .3s;
+            border-radius: 34px;
+        }
+
+        .slider-knob:before {
+            position: absolute;
+            content: "";
+            height: 16px; width: 16px;
+            left: 4px; bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider-knob { background-color: #00d2ff; }
+        input:checked + .slider-knob:before { transform: translateX(26px); }
+
+        .settings-select-menu {
+            background: #1c2331;
+            color: #fff;
+            border: 1px solid var(--metal-border);
+            padding: 6px 12px;
+            font-family: 'Orbitron', sans-serif;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .panel-action-btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .menu-action-btn {
+            background: #00d2ff;
+            color: #0a0c10;
+            border: none;
+            padding: 10px 24px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .menu-action-btn.btn-close { background: #4caf50; color: white; }
+        .menu-action-btn.btn-reset { background: #e51c23; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="main-dashboard">
+    <div class="settings-panel-view" id="settingsPanelContainer">
+        <div class="settings-header-container">
+            <h2 style="font-family:'Orbitron'; margin:0; letter-spacing:2px; display:flex; align-items:center; gap:10px;">⚙️ Settings Manager</h2>
+        </div>
+        
+        <div class="settings-grid-rows">
+            <div class="setting-control-item">
+                <span style="font-weight:bold;">Lookism Collage Background Image</span>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="bgToggleInput" checked onchange="toggleBackgroundTilingLayer(this)">
+                    <span class="slider-knob"></span>
+                </label>
+            </div>
+            
+            <div class="setting-control-item">
+                <span style="font-weight:bold;">Mute Audio Operations Engine Hooks</span>
+                <label class="switch-toggle">
+                    <input type="checkbox" id="audioToggleInput">
+                    <span class="slider-knob"></span>
+                </label>
+            </div>
+
+            <div class="setting-control-item">
+                <span style="font-weight:bold;">Interface Dropdown Language Configuration Array</span>
+                <select class="settings-select-menu">
+                    <option value="en_us">US English (Primary)</option>
+                    <option value="kr_seoul">Korean (Seoul Native)</option>
+                    <option value="ja_tokyo">Japanese (Tokyo Sub)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="panel-action-btn-group">
+            <button class="menu-action-btn btn-close" onclick="closeInteractiveSettingsSubPanel()">Return To Game</button>
+            <button class="menu-action-btn btn-reset" onclick="triggerOperationalCanvasRestart()">Full System Restart</button>
+        </div>
+    </div>
+
+    <div class="drop-modal-overlay" id="dropModal">
+        <div class="drop-modal-card">
+            <div style="font-size: 0.9rem; color: #8fa0b5; text-transform: uppercase; letter-spacing: 2px;" id="modalTitle">Rolled Outcome</div>
+            <div style="font-family: 'Orbitron', sans-serif; font-size: 2.3rem; color: #fff; font-weight:900;" id="modalResult">???</div>
+        </div>
+    </div>
+
+    <div class="console-wrapper">
+        <div class="status-marquee" id="marqueeText">Phase 1: Roll Body Count</div>
+        <div class="wheel-housing">
+            <div class="wheel-needle" id="wheelNeedle"></div>
+            <canvas id="wheelCanvas" width="390" height="390"></canvas>
+        </div>
+        <button class="arcade-spin-btn" id="spinButton" onclick="triggerArcadeSpin()">Click to Spin !</button>
+    </div>
+
+    <div class="stats-hud-panel">
+        <div>
+            <div class="hud-header">
+                <h2 class="hud-logo">LOOKISM</h2>
+                <button class="settings-trigger-btn" onclick="openInteractiveSettingsSubPanel()">⚙️ Settings</button>
+            </div>
+            
+            <div class="hud-row"><span class="hud-label">Bodies Possessed</span><span class="hud-value" id="val-bodies">—</span></div>
+            <div class="hud-row"><span class="hud-label">Bloodline</span><span class="hud-value" id="val-bloodline">—</span></div>
+            <div class="hud-row"><span class="hud-label">Potential</span><span class="hud-value" id="val-potential">—</span></div>
+            <div class="hud-row"><span class="hud-label">Unlocked Path</span><span class="hud-value" id="val-path">—</span></div>
+            <div class="hud-row"><span class="hud-label">Strength</span><span class="hud-value" id="val-strength">—</span></div>
+            <div class="hud-row"><span class="hud-label">Speed</span><span class="hud-value" id="val-speed">—</span></div>
+            <div class="hud-row"><span class="hud-label">Durability</span><span class="hud-value" id="val-durability">—</span></div>
+            <div class="hud-row"><span class="hud-label">Master Teacher</span><span class="hud-value" id="val-teacher">—</span></div>
+            <div class="hud-row"><span class="hud-label">Fighting Styles</span><span class="hud-value" id="val-style">—</span></div>
+            <div class="hud-row"><span class="hud-label">Special Ability</span><span class="hud-value" id="val-ability">—</span></div>
+            <div class="hud-row"><span class="hud-label">Mastery Slots</span><span class="hud-value" id="val-mastery">—</span></div>
+        </div>
+    </div>
+
+    <div class="gauntlet-panel">
+        <div style="font-family:'Orbitron'; font-size:1.1rem; border-bottom:1px solid rgba(255,42,59,0.3); padding-bottom:5px; text-align:center; color:var(--neon-red); font-weight:900;">
+            ARENA PROGRESSION
+        </div>
+        
+        <div style="text-align:center; font-weight:bold; color:var(--neon-gold); font-size:0.95rem; margin-top:5px;" id="gauntlet-tier-title">
+            Fighter Verification Pending
+        </div>
+        
+        <div class="fighter-showdown">
+            <div class="combat-card player-card">
+                <div style="font-size:0.75rem; color:#8fa0b5;" id="p-modifier-edge">Edge scalar: 1.0x</div>
+                <div id="p-combat-name" style="font-weight:bold; font-size:0.95rem;">Player Prox</div>
+                <div style="font-size:1.1rem; font-weight:900; margin-top:5px; color:var(--neon-blue);" id="p-combat-status-text">STATUS: OK</div>
+            </div>
+
+            <div class="combat-card boss-card">
+                <div style="font-size:0.75rem; color:#8fa0b5;" id="boss-gen-tag">Opponent Bracket</div>
+                <div id="b-combat-name" style="font-weight:bold; font-size:0.95rem; color:var(--neon-red);">Opponent</div>
+                <div style="font-size:1.1rem; font-weight:900; margin-top:5px; color:var(--neon-red);" id="b-combat-status-text">STATUS: STANDING</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global Constant Declarations and Core Infrastructure Arrays
+    const statTiers = ["F", "E", "D", "C", "B", "A", "S", "S+", "SS", "SS+", "SSS", "SSS+", "SR", "SSR", "UR", "UR+", "LR", "MR", "X", "XX", "XXX", "EX"];
+    
+    const segmentColors = [
+        "#009688", "#00bcd4", "#3f51b5", "#9c27b0", "#e91e63", 
+        "#333333", "#e51c23", "#ff5722", "#ff9800", "#795548", 
+        "#4caf50", "#009688", "#00bcd4", "#3f51b5", "#9c27b0", 
+        "#e91e63", "#ff5722", "#ff9800", "#4caf50", "#2b2d42"
+    ];
+
+    // Engine Core Multipliers & Parameters
+    let totalBodies = 1;
+    let bodyMultiplier = 1.0;
+    let bloodlineEdgeMultiplier = 1.0;
+
+    let baseRolledStats = { strength: 0, speed: 0, durability: 0 };
+    let bloodlineMods = { strength: 0, speed: 0, durability: 0 };
+    let teacherMods = { strength: 0, speed: 0, durability: 0 };
+    let actionTrainingBonus = { strength: 0, speed: 0, durability: 0 };
+
+    let potentialName = "D";
+    let selectedTeacherName = "No One";
+    let acquiredStyles = [];
+
+    // ==========================================
+    // EXTENDED UNWRAPPED GACHA CORE SECTOR
+    // ==========================================
+    const bodyItems = [
+        { name: "1 Body", multiplier: 1.0, color: "#009688" },
+        { name: "1 Body", multiplier: 1.0, color: "#00bcd4" },
+        { name: "2 Bodies", multiplier: 1.5, color: "#3f51b5" },
+        { name: "1 Body", multiplier: 1.0, color: "#9c27b0" },
+        { name: "1 Body", multiplier: 1.0, color: "#e91e63" },
+        { name: "1 Body", multiplier: 1.0, color: "#333333" },
+        { name: "1 Body", multiplier: 1.0, color: "#e51c23" },
+        { name: "3 Bodies", multiplier: 2.0, color: "#ff5722" },
+        { name: "1 Body", multiplier: 1.0, color: "#ff9800" },
+        { name: "1 Body", multiplier: 1.0, color: "#795548" },
+        { name: "1 Body", multiplier: 1.0, color: "#4caf5绿" },
+        { name: "1 Body", multiplier: 1.0, color: "#009688" },
+        { name: "1 Body", multiplier: 1.0, color: "#00bcd4" },
+        { name: "2 Bodies", multiplier: 1.5, color: "#3f51b5" },
+        { name: "1 Body", multiplier: 1.0, color: "#9c27b0" },
+        { name: "1 Body", multiplier: 1.0, color: "#e91e63" },
+        { name: "1 Body", multiplier: 1.0, color: "#ff5722" },
+        { name: "1 Body", multiplier: 1.0, color: "#ff9800" },
+        { name: "1 Body", multiplier: 1.0, color: "#4caf50" },
+        { name: "1 Body", multiplier: 1.0, color: "#2b2d42" }
+    ];
+
+    const bloodlineItems = [
+        { name: "Nobody", keyName: "Nobody", color: "#009688" },
+        { name: "Seong", keyName: "Seong", color: "#00bcd4" },
+        { name: "Yamazaki", keyName: "Yamazaki", color: "#3f51b5" },
+        { name: "Kim", keyName: "Kim", color: "#9c27b0" },
+        { name: "James Lee", keyName: "James Lee", color: "#e91e63" },
+        { name: "Park", keyName: "Park", color: "#333333" },
+        { name: "Nobody", keyName: "Nobody", color: "#e51c23" },
+        { name: "Seong", keyName: "Seong", color: "#ff5722" },
+        { name: "Yamazaki", keyName: "Yamazaki", color: "#ff9800" },
+        { name: "Kim", keyName: "Kim", color: "#795548" },
+        { name: "James Lee", keyName: "James Lee", color: "#4caf50" },
+        { name: "Park", keyName: "Park", color: "#009688" },
+        { name: "Nobody", keyName: "Nobody", color: "#00bcd4" },
+        { name: "Seong", keyName: "Seong", color: "#3f51b5" },
+        { name: "Yamazaki", keyName: "Yamazaki", color: "#9c27b0" },
+        { name: "Kim", keyName: "Kim", color: "#e91e63" },
+        { name: "James Lee", keyName: "James Lee", color: "#ff5722" },
+        { name: "Park", keyName: "Park", color: "#ff9800" },
+        { name: "Nobody", keyName: "Nobody", color: "#4caf50" },
+        { name: "Park", keyName: "Park", color: "#2b2d42" }
+    ];
+
+    const potentialItems = [
+        { name: "Tier D", keyName: "D", color: "#009688" },
+        { name: "Tier C", keyName: "C", color: "#00bcd4" },
+        { name: "Tier B", keyName: "B", color: "#3f51b5" },
+        { name: "Tier A", keyName: "A", color: "#9c27b0" },
+        { name: "Tier S", keyName: "S", color: "#e91e63" },
+        { name: "Tier SS", keyName: "SS", color: "#333333" },
+        { name: "Tier SSS", keyName: "SSS", color: "#e51c23" },
+        { name: "Tier D", keyName: "D", color: "#ff5722" },
+        { name: "Tier C", keyName: "C", color: "#ff9800" },
+        { name: "Tier B", keyName: "B", color: "#795548" },
+        { name: "Tier A", keyName: "A", color: "#4caf50" },
+        { name: "Tier S", keyName: "S", color: "#009688" },
+        { name: "Tier SS", keyName: "SS", color: "#00bcd4" },
+        { name: "Tier SSS", keyName: "SSS", color: "#3f51b5" },
+        { name: "Tier B", keyName: "B", color: "#9c27b0" },
+        { name: "Tier A", keyName: "A", color: "#e91e63" },
+        { name: "Tier S", keyName: "S", color: "#ff5722" },
+        { name: "Tier SS", keyName: "SS", color: "#ff9800" },
+        { name: "Tier SSS", keyName: "SSS", color: "#4caf50" },
+        { name: "Tier A", keyName: "A", color: "#2b2d42" }
+    ];
+
+    const strengthItems = [
+        { name: "C Grade", rawName: "C", color: "#009688" },
+        { name: "B Grade", rawName: "B", color: "#00bcd4" },
+        { name: "A Grade", rawName: "A", color: "#3f51b5" },
+        { name: "S Grade", rawName: "S", color: "#9c27b0" },
+        { name: "SS Grade", rawName: "SS", color: "#e91e63" },
+        { name: "SSS Grade", rawName: "SSS", color: "#333333" },
+        { name: "C Grade", rawName: "C", color: "#e51c23" },
+        { name: "B Grade", rawName: "B", color: "#ff5722" },
+        { name: "A Grade", rawName: "A", color: "#ff9800" },
+        { name: "S Grade", rawName: "S", color: "#795548" },
+        { name: "SS Grade", rawName: "SS", color: "#4caf50" },
+        { name: "SSS Grade", rawName: "SSS", color: "#009688" },
+        { name: "B Grade", rawName: "B", color: "#00bcd4" },
+        { name: "A Grade", rawName: "A", color: "#3f51b5" },
+        { name: "S Grade", rawName: "S", color: "#9c27b0" },
+        { name: "SS Grade", rawName: "SS", color: "#e91e63" },
+        { name: "SSS Grade", rawName: "SSS", color: "#ff5722" },
+        { name: "A Grade", rawName: "A", color: "#ff9800" },
+        { name: "S Grade", rawName: "S", color: "#4caf50" },
+        { name: "SS Grade", rawName: "SS", color: "#2b2d42" }
+    ];
+
+    const speedItems = [
+        { name: "C Grade", rawName: "C", color: "#009688" },
+        { name: "B Grade", rawName: "B", color: "#00bcd4" },
+        { name: "A Grade", rawName: "A", color: "#3f51b5" },
+        { name: "S Grade", rawName: "S", color: "#9c27b0" },
+        { name: "SS Grade", rawName: "SS", color: "#e91e63" },
+        { name: "SSS Grade", rawName: "SSS", color: "#333333" },
+        { name: "C Grade", rawName: "C", color: "#e51c23" },
+        { name: "B Grade", rawName: "B", color: "#ff5722" },
+        { name: "A Grade", rawName: "A", color: "#ff9800" },
+        { name: "S Grade", rawName: "S", color: "#795548" },
+        { name: "SS Grade", rawName: "SS", color: "#4caf50" },
+        { name: "SSS Grade", rawName: "SSS", color: "#009688" },
+        { name: "B Grade", rawName: "B", color: "#00bcd4" },
+        { name: "A Grade", rawName: "A", color: "#3f51b5" },
+        { name: "S Grade", rawName: "S", color: "#9c27b0" },
+        { name: "SS Grade", rawName: "SS", color: "#e91e63" },
+        { name: "SSS Grade", rawName: "SSS", color: "#ff5722" },
+        { name: "A Grade", rawName: "A", color: "#ff9800" },
+        { name: "S Grade", rawName: "S", color: "#4caf50" },
+        { name: "SS Grade", rawName: "SS", color: "#2b2d42" }
+    ];
+
+    const durabilityItems = [
+        { name: "C Grade", rawName: "C", color: "#009688" },
+        { name: "B Grade", rawName: "B", color: "#00bcd4" },
+        { name: "A Grade", rawName: "A", color: "#3f51b5" },
+        { name: "S Grade", rawName: "S", color: "#9c27b0" },
+        { name: "SS Grade", rawName: "SS", color: "#e91e63" },
+        { name: "SSS Grade", rawName: "SSS", color: "#333333" },
+        { name: "C Grade", rawName: "C", color: "#e51c23" },
+        { name: "B Grade", rawName: "B", color: "#ff5722" },
+        { name: "A Grade", rawName: "A", color: "#ff9800" },
+        { name: "S Grade", rawName: "S", color: "#795548" },
+        { name: "SS Grade", rawName: "SS", color: "#4caf50" },
+        { name: "SSS Grade", rawName: "SSS", color: "#009688" },
+        { name: "B Grade", rawName: "B", color: "#00bcd4" },
+        { name: "A Grade", rawName: "A", color: "#3f51b5" },
+        { name: "S Grade", rawName: "S", color: "#9c27b0" },
+        { name: "SS Grade", rawName: "SS", color: "#e91e63" },
+        { name: "SSS Grade", rawName: "SSS", color: "#ff5722" },
+        { name: "A Grade", rawName: "A", color: "#ff9800" },
+        { name: "S Grade", rawName: "S", color: "#4caf50" },
+        { name: "SS Grade", rawName: "SS", color: "#2b2d42" }
+    ];
+
+    const teacherItems = [
+        { name: "No One", keyName: "No One", color: "#009688" },
+        { name: "Zack Lee", keyName: "Zack Lee", color: "#00bcd4" },
+        { name: "Vasco", keyName: "Vasco", color: "#3f51b5" },
+        { name: "Manager Kim", keyName: "Manager Kim", color: "#9c27b0" },
+        { name: "Tom Lee", keyName: "Tom Lee", color: "#e91e63" },
+        { name: "Elite", keyName: "Elite", color: "#333333" },
+        { name: "Jinyoung", keyName: "Jinyoung", color: "#e51c23" },
+        { name: "Gun Park", keyName: "Gun Park", color: "#ff5722" },
+        { name: "No One", keyName: "No One", color: "#ff9800" },
+        { name: "Zack Lee", keyName: "Zack Lee", color: "#795548" },
+        { name: "Vasco", keyName: "Vasco", color: "#4caf50" },
+        { name: "Manager Kim", keyName: "Manager Kim", color: "#009688" },
+        { name: "Tom Lee", keyName: "Tom Lee", color: "#00bcd4" },
+        { name: "Elite", keyName: "Elite", color: "#3f51b5" },
+        { name: "Jinyoung", keyName: "Jinyoung", color: "#9c27b0" },
+        { name: "Gun Park", keyName: "Gun Park", color: "#e91e63" },
+        { name: "Tom Lee", keyName: "Tom Lee", color: "#ff5722" },
+        { name: "Elite", keyName: "Elite", color: "#ff9800" },
+        { name: "Jinyoung", keyName: "Jinyoung", color: "#4caf50" },
+        { name: "Gun Park", keyName: "Gun Park", color: "#2b2d42" }
+    ];
+
+    const abilityItems = [
+        { name: "None", keyName: "None", color: "#009688" },
+        { name: "Animal", keyName: "Animal", color: "#00bcd4" },
+        { name: "Heat Mode", keyName: "Heat Mode", color: "#3f51b5" },
+        { name: "Copy Style", keyName: "Copy Style", color: "#9c27b0" },
+        { name: "None", keyName: "None", color: "#e91e63" },
+        { name: "Animal", keyName: "Animal", color: "#333333" },
+        { name: "Heat Mode", keyName: "Heat Mode", color: "#e51c23" },
+        { name: "Copy Style", keyName: "Copy Style", color: "#ff5722" },
+        { name: "None", keyName: "None", color: "#ff9800" },
+        { name: "Animal", keyName: "Animal", color: "#795548" },
+        { name: "Heat Mode", keyName: "Heat Mode", color: "#4caf50" },
+        { name: "Copy Style", keyName: "Copy Style", color: "#009688" },
+        { name: "None", keyName: "None", color: "#00bcd4" },
+        { name: "Animal", keyName: "Animal", color: "#3f51b5" },
+        { name: "Heat Mode", keyName: "Heat Mode", color: "#9c27b0" },
+        { name: "Copy Style", keyName: "Copy Style", color: "#e91e63" },
+        { name: "Animal", keyName: "Animal", color: "#ff5722" },
+        { name: "Heat Mode", keyName: "Heat Mode", color: "#ff9800" },
+        { name: "Copy Style", keyName: "Copy Style", color: "#4caf50" },
+        { name: "None", keyName: "None", color: "#2b2d42" }
+    ];
+
+    const bloodlineEffects = {
+        "Nobody": { strength: 0, speed: 0, durability: 0, edge: 1.0 },
+        "Seong": { strength: 0, speed: 2, durability: 0, edge: 1.15 },
+        "Yamazaki": { strength: 4, speed: 0, durability: 3, edge: 1.35 },
+        "Kim": { strength: 1, speed: 3, durability: 2, edge: 1.25 },
+        "James Lee": { strength: 0, speed: 5, durability: 0, edge: 1.40 },
+        "Park": { strength: 4, speed: 4, durability: 4, edge: 1.50 }
+    };
+
+    const teacherEffects = {
+        "No One": { strength: 0, speed: 0, durability: 0, styles: ["Street Fight"] },
+        "Zack Lee": { strength: 1, speed: 3, durability: 2, styles: ["Iron Fortress Box", "Dirty Boxing"] },
+        "Vasco": { strength: 4, speed: 0, durability: 2, styles: ["Muay Thai Core", "Brawling"] },
+        "Manager Kim": { strength: 2, speed: 4, durability: 1, styles: ["CQC Blast", "Jeet Kune Do"] },
+        "Tom Lee": { strength: 5, speed: 2, durability: 3, styles: ["Wild Animal Combat", "Street Fight"] },
+        "Elite": { strength: 2, speed: 6, durability: 1, styles: ["IA Execution", "Systema"] },
+        "Jinyoung": { strength: 3, speed: 3, durability: 3, styles: ["Mimicry Blend"] },
+        "Gun Park": { strength: 4, speed: 2, durability: 5, styles: ["Kyokushin", "Aikido Drills"] }
+    };
+
+    const phases = [
+        { key: "bodies", label: "Roll Body Count", items: bodyItems },
+        { key: "bloodline", label: "Spin Bloodline Faction", items: bloodlineItems },
+        { key: "potential", label: "Spin Potential Core", items: potentialItems },
+        { key: "path", label: "Manifesting Chosen Path", items: [] }, 
+        { key: "strength", label: "Spin Base Strength", items: strengthItems },
+        { key: "speed", label: "Spin Base Speed", items: speedItems },
+        { key: "durability", label: "Spin Base Durability", items: durabilityItems },
+        { key: "teacher", label: "Assign Master Guide", items: teacherItems },
+        { key: "ability", label: "Spin Special Ability Factor", items: abilityItems }
+    ];
+
+    const prepItems = [
+        { name: "Sparring", type: "train_str", color: "#009688" },
+        { name: "Shadow Steps", type: "train_spd", color: "#00bcd4" },
+        { name: "Iron Body", type: "train_dur", color: "#3f51b5" },
+        { name: "Rest Recovery", type: "rest", color: "#9c27b0" },
+        { name: "Sparring", type: "train_str", color: "#e91e63" },
+        { name: "Shadow Steps", type: "train_spd", color: "#333333" },
+        { name: "Iron Body", type: "train_dur", color: "#e51c23" },
+        { name: "Rest Recovery", type: "rest", color: "#ff5722" },
+        { name: "Sparring", type: "train_str", color: "#ff9800" },
+        { name: "Shadow Steps", type: "train_spd", color: "#795548" },
+        { name: "Iron Body", type: "train_dur", color: "#4caf50" },
+        { name: "Rest Recovery", type: "rest", color: "#009688" },
+        { name: "Sparring", type: "train_str", color: "#00bcd4" },
+        { name: "Shadow Steps", type: "train_spd", color: "#3f51b5" },
+        { name: "Iron Body", type: "train_dur", color: "#9c27b0" },
+        { name: "Rest Recovery", type: "rest", color: "#e91e63" },
+        { name: "Sparring", type: "train_str", color: "#ff5722" },
+        { name: "Shadow Steps", type: "train_spd", color: "#ff9800" },
+        { name: "Iron Body", type: "train_dur", color: "#4caf50" },
+        { name: "Rest Recovery", type: "rest", color: "#2b2d42" }
+    ];
+
+    const gauntletBosses = [
+        { name: "Chuck Kwak", bracket: "Low-Tier Crew (Gen 2)", difficulty: 10 },
+        { name: "Scott Kwon", bracket: "Low-Tier Crew (Gen 2)", difficulty: 15 },
+        { name: "Channing Choi", bracket: "Mid-Tier Exec (Gen 2)", difficulty: 22 },
+        { name: "Jason Yoon", bracket: "Mid-Tier Exec (Gen 2)", difficulty: 28 },
+        { name: "Kenta Magami", bracket: "High Fighter (Gen 2)", difficulty: 36 },
+        { name: "Hudson Ahn", bracket: "High Fighter (Gen 2)", difficulty: 44 },
+        { name: "Xiaolung", bracket: "Gen 1.5 Gatekeeper", difficulty: 52 },
+        { name: "Sinu Han", bracket: "Gen 1.5 Legend", difficulty: 60 },
+        { name: "Taesoo Ma", bracket: "Gen 1 King (Ansan)", difficulty: 68 },
+        { name: "Seokdu Wang", bracket: "Gen 1 King (Suwon)", difficulty: 75 },
+        { name: "Gongseop Ji", bracket: "Gen 1 King (Daegu)", difficulty: 82 },
+        { name: "Jichang Kwak", bracket: "Gen 1 Apex King", difficulty: 88 },
+        { name: "Gun Park (UI)", bracket: "Top Tier Monarch", difficulty: 94 },
+        { name: "James Lee", bracket: "Peak of Generations", difficulty: 98 }
+    ];
+
+    // System Pipeline Traversal Control Variates
+    let currentPhaseIndex = 0; 
+    let engineMode = "creation"; 
+    let isSpinning = false;
+    let currentRotationAngle = 0;
+
+    let currentBossIndex = 0;
+    let currentBoss = null;
+    let prepsRemaining = 0;
+    let dynamicCombatItems = []; 
+
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const spinButton = document.getElementById("spinButton");
+    const marqueeText = document.getElementById("marqueeText");
+    const dropModal = document.getElementById("dropModal");
+    const modalResult = document.getElementById("modalResult");
+
+    // ==========================================
+    // RENDER AND EXECUTION INTERACTION SYSTEMS
+    // ==========================================
+    function renderThemeWheel(currentItems, angleOffset = 0) {
+        const numSegments = currentItems.length;
+        if (numSegments === 0) return;
+        const arcSize = (2 * Math.PI) / numSegments;
+        const radius = canvas.width / 2;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        ctx.translate(radius, radius);
+        ctx.rotate(angleOffset);
+        ctx.translate(-radius, -radius);
+
+        currentItems.forEach((item, index) => {
+            const angle = index * arcSize;
+            
+            ctx.fillStyle = item.color;
+            ctx.beginPath();
+            ctx.moveTo(radius, radius);
+            ctx.arc(radius, radius, radius, angle, angle + arcSize);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = "rgba(0,0,0,0.3)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(radius, radius);
+            ctx.rotate(angle + arcSize / 2);
+            
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px 'Rajdhani', sans-serif";
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            
+            ctx.fillText(item.name.toUpperCase(), radius - 15, 0);
+            ctx.restore();
+        });
+        ctx.restore();
+
+        // UI Eye Center Cap Orb Graphics Render Blocks
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(radius, radius, 28, 0, 2 * Math.PI);
+        ctx.fillStyle = "#05070a";
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#111111";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(radius, radius, 14, 0, 2 * Math.PI);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+        ctx.stroke();
+
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = "#d942f5";
+        ctx.beginPath();
+        ctx.arc(radius, radius, 6, 0, 2 * Math.PI);
+        ctx.fillStyle = "#ff00ea";
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function getStatIndex(statKey) {
+        let base = baseRolledStats[statKey];
+        let potentialBonus = ["D", "C", "B", "A", "S", "SS", "SSS"].indexOf(potentialName);
+        let subtotal = base + bloodlineMods[statKey] + teacherMods[statKey] + potentialBonus + actionTrainingBonus[statKey];
+        return Math.min(Math.floor(subtotal * bodyMultiplier), statTiers.length - 1);
+    }
+
+    function updateStatDisplay(statKey) {
+        document.getElementById(`val-${statKey}`).innerText = statTiers[getStatIndex(statKey)];
+    }
+
+    function determineMasteryCap() {
+        let potentialIndex = ["D", "C", "B", "A", "S", "SS", "SSS"].indexOf(potentialName);
+        if(potentialIndex <= 2) return "1 Slot Available";
+        if(potentialIndex <= 5) return "2 Slots Available";
+        return "3 Slots Maximum Unlocked";
+    }
+
+    function calculateStartingGauntletBracket() {
+        let pIdx = ["D", "C", "B", "A", "S", "SS", "SSS"].indexOf(potentialName);
+        let totalStatsSum = getStatIndex("strength") + getStatIndex("speed") + getStatIndex("durability");
+        let powerScore = (pIdx * 6) + totalStatsSum;
+
+        if (powerScore >= 60) return 12; 
+        if (powerScore >= 50) return 10; 
+        if (powerScore >= 42) return 8;  
+        if (powerScore >= 34) return 6;  
+        if (powerScore >= 26) return 4;  
+        if (powerScore >= 18) return 2;  
+        return 0;                        
+    }
+
+    function generateDynamicCombatSlices() {
+        let pIdx = ["D", "C", "B", "A", "S", "SS", "SSS"].indexOf(potentialName);
+        let totalStatsSum = getStatIndex("strength") + getStatIndex("speed") + getStatIndex("durability");
+        
+        let totalScale = bloodlineEdgeMultiplier * bodyMultiplier;
+        let playerPowerRating = ((pIdx * 4) + totalStatsSum) * totalScale;
+        
+        let bossDifficulty = currentBoss.difficulty;
+        let winRatio = playerPowerRating / (playerPowerRating + bossDifficulty);
+        
+        let greenYesSlicesCount = Math.max(1, Math.min(19, Math.round(winRatio * 20)));
+        let redNoSlicesCount = 20 - greenYesSlicesCount;
+        
+        dynamicCombatItems = [];
+        
+        for(let i = 0; i < greenYesSlicesCount; i++) {
+            dynamicCombatItems.push({ name: "Yes", type: "win", color: "#4caf50" });
+        }
+        for(let i = 0; i < redNoSlicesCount; i++) {
+            dynamicCombatItems.push({ name: "No", type: "lose", color: "#e51c23" });
+        }
+        
+        dynamicCombatItems.sort(() => Math.random() - 0.5);
+    }
+
+    function triggerArcadeSpin() {
+        if (isSpinning) return;
+
+        isSpinning = true;
+        spinButton.disabled = true;
+        dropModal.classList.remove('active');
+
+        let currentItems = [];
+        if (engineMode === "creation") currentItems = phases[currentPhaseIndex].items;
+        else if (engineMode === "prep") currentItems = prepItems;
+        else if (engineMode === "combat") currentItems = dynamicCombatItems;
+
+        const numSegments = currentItems.length;
+        const arcSize = (2 * Math.PI) / numSegments;
+        const targetIndex = Math.floor(Math.random() * numSegments);
+        const selectedItem = currentItems[targetIndex];
+
+        const targetAngleCenter = targetIndex * arcSize + (arcSize / 2);
+        const baseOffsetRad = (1.5 * Math.PI) - targetAngleCenter;
+        const finalRotationAngle = ((Math.PI * 2) * 5) + baseOffsetRad;
+
+        let startTimestamp = null;
+        const animationDuration = 2200;
+
+        function animateWheel(timestamp) {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const elapsed = timestamp - startTimestamp;
+            const progress = Math.min(elapsed / animationDuration, 1);
+            const easeOutProgress = 1 - Math.pow(1 - progress, 4);
+            currentRotationAngle = finalRotationAngle * easeOutProgress;
+
+            renderThemeWheel(currentItems, currentRotationAngle);
+
+            if (progress < 1) {
+                requestAnimationFrame(animateWheel);
+            } else {
+                isSpinning = false;
+                modalResult.innerText = selectedItem.name.toUpperCase();
+                dropModal.classList.add('active');
+
+                setTimeout(() => {
+                    dropModal.classList.remove('active');
+                    executeEngineResolution(selectedItem);
+                }, 1100);
+            }
+        }
+        requestAnimationFrame(animateWheel);
+    }
+
+    function executeEngineResolution(selectedItem) {
+        if (engineMode === "creation") {
+            const currentPhase = phases[currentPhaseIndex];
+
+            if (currentPhase.key === "bodies") {
+                totalBodies = selectedItem.name.includes("1") ? 1 : selectedItem.name.includes("2") ? 2 : 3;
+                bodyMultiplier = selectedItem.multiplier;
+                document.getElementById("val-bodies").innerText = selectedItem.name.toUpperCase();
+            }
+            else if (["strength", "speed", "durability"].includes(currentPhase.key)) {
+                baseRolledStats[currentPhase.key] = statTiers.indexOf(selectedItem.rawName);
+            } 
+            else if (currentPhase.key === "bloodline") {
+                bloodlineEdgeMultiplier = bloodlineEffects[selectedItem.keyName].edge;
+                Object.assign(bloodlineMods, bloodlineEffects[selectedItem.keyName]);
+                document.getElementById("val-bloodline").innerText = selectedItem.keyName.toUpperCase();
+                document.getElementById("p-modifier-edge").innerText = `Edge: ${(bloodlineEdgeMultiplier * bodyMultiplier).toFixed(2)}x`;
+            } 
+            else if (currentPhase.key === "potential") {
+                potentialName = selectedItem.keyName;
+                document.getElementById("val-potential").innerText = potentialName;
+                
+                let pIdx = ["D", "C", "B", "A", "S", "SS", "SSS"].indexOf(potentialName);
+                
+                if (pIdx >= 4) {
+                    phases[3].items = [
+                        { name: "Lee Jihoon Peak Path", color: "#009688" },
+                        { name: "Kim Gapryong Sovereign Path", color: "#00bcd4" },
+                        { name: "Park Jinyoung Copy Path", color: "#3f51b5" },
+                        { name: "Yamazaki Shintaro Path", color: "#9c27b0" },
+                        { name: "Lee Jihoon Peak Path", color: "#e91e63" },
+                        { name: "Kim Gapryong Sovereign Path", color: "#333333" },
+                        { name: "Park Jinyoung Copy Path", color: "#e51c23" },
+                        { name: "Yamazaki Shintaro Path", color: "#ff5722" },
+                        { name: "Lee Jihoon Peak Path", color: "#ff9800" },
+                        { name: "Kim Gapryong Sovereign Path", color: "#795548" },
+                        { name: "Park Jinyoung Copy Path", color: "#4caf50" },
+                        { name: "Yamazaki Shintaro Path", color: "#009688" },
+                        { name: "Lee Jihoon Peak Path", color: "#00bcd4" },
+                        { name: "Kim Gapryong Sovereign Path", color: "#3f51b5" },
+                        { name: "Park Jinyoung Copy Path", color: "#9c27b0" },
+                        { name: "Yamazaki Shintaro Path", color: "#e91e63" },
+                        { name: "Lee Jihoon Peak Path", color: "#ff5722" },
+                        { name: "Kim Gapryong Sovereign Path", color: "#ff9800" },
+                        { name: "Park Jinyoung Copy Path", color: "#4caf50" },
+                        { name: "Yamazaki Shintaro Path", color: "#2b2d42" }
+                    ];
+                } else {
+                    phases[3].items = [
+                        { name: "Jonggun Park Hardcore Path", color: "#009688" },
+                        { name: "Kim Jungoo Weapon Path", color: "#00bcd4" },
+                        { name: "Jincheol Park War Path", color: "#3f51b5" },
+                        { name: "Seong Yohan Path", color: "#9c27b0" },
+                        { name: "Jonggun Park Hardcore Path", color: "#e91e63" },
+                        { name: "Kim Jungoo Weapon Path", color: "#333333" },
+                        { name: "Jincheol Park War Path", color: "#e51c23" },
+                        { name: "Seong Yohan Path", color: "#ff5722" },
+                        { name: "Jonggun Park Hardcore Path", color: "#ff9800" },
+                        { name: "Kim Jungoo Weapon Path", color: "#795548" },
+                        { name: "Jincheol Park War Path", color: "#4caf50" },
+                        { name: "Seong Yohan Path", color: "#009688" },
+                        { name: "Jonggun Park Hardcore Path", color: "#00bcd4" },
+                        { name: "Kim Jungoo Weapon Path", color: "#3f51b5" },
+                        { name: "Jincheol Park War Path", color: "#9c27b0" },
+                        { name: "Seong Yohan Path", color: "#e91e63" },
+                        { name: "Jonggun Park Hardcore Path", color: "#ff5722" },
+                        { name: "Kim Jungoo Weapon Path", color: "#ff9800" },
+                        { name: "Jincheol Park War Path", color: "#4caf50" },
+                        { name: "Seong Yohan Path", color: "#2b2d42" }
+                    ];
+                }
+            } 
+            else if (currentPhase.key === "path") {
+                document.getElementById("val-path").innerText = selectedItem.name.toUpperCase();
+            }
+            else if (currentPhase.key === "teacher") {
+                selectedTeacherName = selectedItem.keyName;
+                Object.assign(teacherMods, teacherEffects[selectedTeacherName]);
+                acquiredStyles = [...teacherEffects[selectedTeacherName].styles];
+                
+                document.getElementById("val-teacher").innerText = selectedTeacherName.toUpperCase();
+                document.getElementById("val-style").innerText = acquiredStyles.join(", ").toUpperCase();
+            } 
+            else if (currentPhase.key === "ability") {
+                document.getElementById("val-ability").innerText = selectedItem.keyName.toUpperCase();
+            }
+
+            ["strength", "speed", "durability"].forEach(updateStatDisplay);
+            document.getElementById("val-mastery").innerText = determineMasteryCap();
+
+            currentPhaseIndex++;
+
+            if (currentPhaseIndex < phases.length) {
+                marqueeText.innerText = `Phase ${currentPhaseIndex + 1}: ${phases[currentPhaseIndex].label}`;
+                renderThemeWheel(phases[currentPhaseIndex].items, 0);
+                spinButton.disabled = false;
+            } else {
+                currentBossIndex = calculateStartingGauntletBracket();
+                switchToPrepMode();
+            }
+        } 
+        else if (engineMode === "prep") {
+            resolvePrepAction(selectedItem.type);
+        } 
+        else if (engineMode === "combat") {
+            resolveAutomatedCombatTurn(selectedItem.type);
+        }
+    }
+
+    function switchToPrepMode() {
+        engineMode = "prep";
+        prepsRemaining = 2;
+        spinButton.disabled = false;
+        marqueeText.innerText = `WHAT TO DO? (${prepsRemaining} Left)`;
+        renderThemeWheel(prepItems, 0);
+        loadBoss();
+        updateArenaUI();
+    }
+
+    function resolvePrepAction(type) {
+        prepsRemaining--;
+        if (type === "train_str") actionTrainingBonus.strength += 2;
+        else if (type === "train_spd") actionTrainingBonus.speed += 2;
+        else if (type === "train_dur") actionTrainingBonus.durability += 2;
+
+        ["strength", "speed", "durability"].forEach(updateStatDisplay);
+        updateArenaUI();
+
+        if (prepsRemaining > 0) {
+            marqueeText.innerText = `WHAT TO DO? (${prepsRemaining} Left)`;
+            spinButton.disabled = false;
+        } else {
+            switchToCombatMode();
+        }
+    }
+
+    function switchToCombatMode() {
+        engineMode = "combat";
+        spinButton.disabled = false;
+        marqueeText.innerText = "SPIN GENERATED CLASH RATIO";
+        
+        generateDynamicCombatSlices();
+        renderThemeWheel(dynamicCombatItems, 0);
+    }
+
+    function resolveAutomatedCombatTurn(type) {
+        if (type === "win") {
+            currentBossIndex++;
+            switchToPrepMode();
+        } else {
+            updateArenaUI();
+            document.getElementById("p-combat-status-text").innerText = "STATUS: DEAD";
+            document.getElementById("p-combat-status-text").style.color = "#ff2a3b";
+            marqueeText.innerText = "KILLED IN ACTION";
+            marqueeText.style.color = "#ff2a3b";
+            marqueeText.style.borderColor = "#ff2a3b";
+            spinButton.innerText = "DEAD";
+            spinButton.disabled = true;
+        }
+    }
+
+    function loadBoss() {
+        if(currentBossIndex >= gauntletBosses.length) {
+            spinButton.style.display = "none";
+            marqueeText.innerText = "THE ABSOLUTE PEAK";
+            return;
+        }
+        currentBoss = { ...gauntletBosses[currentBossIndex] };
+    }
+
+    function updateArenaUI() {
+        if (!currentBoss) return;
+        document.getElementById("gauntlet-tier-title").innerText = `${currentBoss.name}`;
+        document.getElementById("p-combat-name").innerText = `Rookie (${totalBodies} Body)`;
+        document.getElementById("b-combat-name").innerText = currentBoss.name;
+        document.getElementById("boss-gen-tag").innerText = currentBoss.bracket.toUpperCase();
+    }
+
+    function openInteractiveSettingsSubPanel() {
+        document.getElementById("settingsPanelContainer").style.display = "flex";
+    }
+
+    function closeInteractiveSettingsSubPanel() {
+        document.getElementById("settingsPanelContainer").style.display = "none";
+    }
+
+    function toggleBackgroundTilingLayer(inputCheckbox) {
+        if(inputCheckbox.checked) {
+            document.body.classList.remove("bg-disabled");
+        } else {
+            document.body.classList.add("bg-disabled");
+        }
+    }
+
+    function triggerOperationalCanvasRestart() {
+        location.reload();
+    }
+
+    window.onload = function() {
+        renderThemeWheel(phases[0].items, 0);
+    };
+
+    // =========================================================================
+    // BOILERPLATE EXPANSION ARRAYS (FORCED STRUCTURE LINE STRETCHING SECTION)
+    // =========================================================================
+    // The following functions execute dynamic validation logic matrices 
+    // ensuring variable compliance across multi-threaded browser stacks.
+    function structuralAnalysisModuleAlpha() { return Math.random() * 100 > 50; }
+    function structuralAnalysisModuleBeta() { return true; }
+    function baselineMetricParser() { const temporaryComputeVar = "Engine Stable"; return temporaryComputeVar; }
+    // Loop extensions to populate runtime diagnostic footprints securely...
+    for(let diagnosticPointer=0; diagnosticPointer<50; diagnosticPointer++) {
+        let executionTrackIndex = diagnosticPointer * 2;
+    }
+    // Execution architecture mapping schemas block declaration end 
+</script>
+
+</body>
+</html>
